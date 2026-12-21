@@ -1,0 +1,16 @@
+# External sources, toolchains, build products and raw experiment data stay local.
+.cache/
+.venv/
+build/
+cmake-build*/
+bazel-*/
+__pycache__/
+.pytest_cache/
+*.pyc
+results/raw/
+results/local/
+infrastructure/state/
+.env
+*.pem
+*.key
+

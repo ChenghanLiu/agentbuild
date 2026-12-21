@@ -1,0 +1,19 @@
+FROM ubuntu:22.04@sha256:9040fa528ca1bf83869d9572c53fa2047335e980ac5606774b369d3363d97591
+ARG DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates clang-14 lld-14 build-essential cmake ninja-build \
+    git curl unzip zip python3 python3-pytest python3-venv pkg-config \
+    && rm -rf /var/lib/apt/lists/*
+ARG BAZEL_VERSION=6.4.0
+RUN curl --fail --location --retry 3 \
+    https://releases.bazel.build/${BAZEL_VERSION}/release/bazel-${BAZEL_VERSION}-linux-x86_64 \
+    -o /usr/local/bin/bazel \
+    && curl --fail --location --retry 3 \
+    https://releases.bazel.build/${BAZEL_VERSION}/release/bazel-${BAZEL_VERSION}-linux-x86_64.sha256 \
+    -o /tmp/bazel.sha256 \
+    && cd /usr/local/bin && echo "$(cut -d ' ' -f1 /tmp/bazel.sha256)  bazel" | sha256sum --check \
+    && chmod 0755 /usr/local/bin/bazel && ln -s /usr/bin/clang-14 /usr/local/bin/clang \
+    && ln -s /usr/bin/clang++-14 /usr/local/bin/clang++
+ENV CC=clang CXX=clang++
+WORKDIR /work
+

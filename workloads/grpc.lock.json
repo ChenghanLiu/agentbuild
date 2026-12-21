@@ -1,0 +1,8 @@
+{
+  "repository": "https://github.com/grpc/grpc.git",
+  "tag": "v1.62.2",
+  "commit": "96f984744fe728e196c11d33b91b022566c0d40f",
+  "bazel": "6.4.0",
+  "compiler": "clang-14",
+  "notes": "Matches upstream .bazelversion. gRPC uses its upstream C++ standard; AgentBuild owned components will use C++20."
+}

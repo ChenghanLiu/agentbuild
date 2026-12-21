@@ -1,0 +1,135 @@
+{
+  "status": "VERIFIED",
+  "revision": "96f984744fe728e196c11d33b91b022566c0d40f",
+  "target": "//test/core/gprpp:time_test",
+  "jobs": 2,
+  "local_ram_mb": 1600,
+  "measurement_scope": "Fetch and action-query setup excluded; each build includes batch-mode Bazel startup. Cold means fresh local action/output state, not a cold OS page cache.",
+  "scope": "Single Docker Desktop machine, local execution only; single observation per condition, no performance improvement claim.",
+  "graph": {
+    "action_count": 825,
+    "artifact_count": 1608,
+    "cpp_compile_count": 185,
+    "cpp_link_count": 71,
+    "dependency_set_count": 770
+  },
+  "runs": [
+    {
+      "name": "cold",
+      "wall_seconds": 59.58893893599452,
+      "mnemonics": {
+        "CppCompile": 185,
+        "CppLink": 71,
+        "TestRunner": 1
+      },
+      "test_status": "PASSED",
+      "test_cached": false
+    },
+    {
+      "name": "no_change",
+      "wall_seconds": 8.919103944994276,
+      "mnemonics": {
+        "TestRunner": 1
+      },
+      "test_status": "PASSED",
+      "test_cached": false
+    },
+    {
+      "name": "source_change",
+      "wall_seconds": 11.854108905012254,
+      "mnemonics": {
+        "CppCompile": 1,
+        "TestRunner": 1
+      },
+      "test_status": "PASSED",
+      "test_cached": false
+    },
+    {
+      "name": "source_restored",
+      "wall_seconds": 9.781586507000611,
+      "mnemonics": {
+        "CppCompile": 1,
+        "TestRunner": 1
+      },
+      "test_status": "PASSED",
+      "test_cached": false
+    },
+    {
+      "name": "header_change",
+      "wall_seconds": 11.21398691200011,
+      "mnemonics": {
+        "CppCompile": 5,
+        "TestRunner": 1
+      },
+      "test_status": "PASSED",
+      "test_cached": false
+    },
+    {
+      "name": "header_restored",
+      "wall_seconds": 11.061952793999808,
+      "mnemonics": {
+        "CppCompile": 5,
+        "TestRunner": 1
+      },
+      "test_status": "PASSED",
+      "test_cached": false
+    }
+  ],
+  "raw_files_sha256": {
+    "aquery/command.json": "9f3b91f7a658120d160fa86ab2d4769c752911c86acb39a23b6010777b3e57c8",
+    "aquery/graph.json": "e9e241137a57b9f1c97112845dc1165e5be6d35ee542da2ed5d6e52d60dccbc6",
+    "aquery/stderr.log": "05b94084a66bf2f7c58ac2a6e2f6e620ca752df5ee7dccdfc06f56c3f99e74c4",
+    "aquery/summary.json": "1c1d42902b74cd5bc43e9cc491503a4cf9637096fcf895183523f95ebd12b7f7",
+    "cold/bep.jsonl": "58c706d09e27aef51d43b0ad3b3990a5c5a344121a3e2a403895bb91f1423c92",
+    "cold/command.json": "a6c013da013ef8d0bb39c67256d7504c56e069c36d8df5a493a1d297c7cdf2a1",
+    "cold/execution.json": "71fdf7c8915fe7066747c56745ac2e2738e4dc75626c1c387a7346f95f92a270",
+    "cold/profile.json.gz": "8ef3dc40aa19f707e8aee003c939f17173f9c614cd9d75d3e4e4e06839ceaa0b",
+    "cold/stderr.log": "98a544054317f0fcbb8e610132a0877ade04544fa55d19ff1bacbbb3111b472d",
+    "cold/stdout.log": "819029c23a1bfbe8c1be2265501e3413743c016784b01a2913c3c0d6a2274c4f",
+    "cold/verified.json": "20df97ea03c217681025d5ef01e48e88b78535e3be4f3854619573a80c91cb2b",
+    "fetch/command.json": "5dbf93608b7ae44b9e6074b3c72465bd56838dd47cdba2f2e5f0a18d4a779fe1",
+    "fetch/stderr.log": "a6f2c0ecdb794fb969d74a7d1fe5137085bff1794dea0c4236ad9840c5bb69ff",
+    "fetch/stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "header_change/bep.jsonl": "74dbb30b45f32b8e7c8818049398d64884c062c6f9cd6a2ae71d7761902def35",
+    "header_change/command.json": "5361ea32f8e66b392092c8abeab07fec3db30f45bab506ceab96f24e617c786f",
+    "header_change/execution.json": "012b4ea159f0510bc6ed132a4fd55a240574e9046d4d71b651af63eb4bd1c7d5",
+    "header_change/profile.json.gz": "7fc724d93ad822a21700a41a9fc9dd7accf68f6aa864080782a2b80fc477f167",
+    "header_change/stderr.log": "17ad2c7aae3ab6acc37e4b8a01ca72dde38593cb4d4c5dfa0298c91b7f760397",
+    "header_change/stdout.log": "819029c23a1bfbe8c1be2265501e3413743c016784b01a2913c3c0d6a2274c4f",
+    "header_change/verified.json": "24cb65d2e4d1b56478a65c75779849784f0d208d03c298871141274a4c1bb9ed",
+    "header_restored/bep.jsonl": "ffb669f273358849457de03594ff1fcf7e487a95bc8a00bbfdd4ad9729301cc9",
+    "header_restored/command.json": "a44fed9420ccaf6d7726c2f01331c02cf6156aefce383d1af72304353a813e81",
+    "header_restored/execution.json": "64fbabf0474a8150a5ee6110596b1e68c57f4fce7ac55bd61d065035a59d02a9",
+    "header_restored/profile.json.gz": "ab2abb25c65f7bb8fbd7d901b26f8faf121cf3b6463cacb316bb88277506e52b",
+    "header_restored/stderr.log": "9d054d50136627d40bfa6f8a679faac0aceb6bdb49d7f33bfbddf2c0c5313602",
+    "header_restored/stdout.log": "819029c23a1bfbe8c1be2265501e3413743c016784b01a2913c3c0d6a2274c4f",
+    "header_restored/verified.json": "2d6956373839d79972166171f24ad2407ad2c3db247beb111b37ea0ddf01892e",
+    "host_environment.json": "019348b017c4e68a9f3a78ead837e9ccf4603798169738b5ba907c05977e395e",
+    "no_change/bep.jsonl": "334df0fba200d897256c6d3747490fd348ac6fcf53181b52f4d7ed62f73719a2",
+    "no_change/command.json": "42f3ec1bcbdc0ff4955d106cce09ff61ed37fbbfbdaf846f4c66899b6a8232d5",
+    "no_change/execution.json": "853619691f142149251aa1ccc462d65c7e9fd0fba8da2be3aabbf3d41a527bd7",
+    "no_change/profile.json.gz": "aa6c7a5fc8e4512e41bd1d4268e3e652c4592c73eabbb1647475c9f510f38e25",
+    "no_change/stderr.log": "dab7be43d96cbcd76e3b8ad42a711d3cda7f4574e360159a282629aa7e0f1461",
+    "no_change/stdout.log": "819029c23a1bfbe8c1be2265501e3413743c016784b01a2913c3c0d6a2274c4f",
+    "no_change/verified.json": "91a8481ff31f7497278022d50a978f200f78aca1ff48bc1c0292ac18c1c4118d",
+    "packages.tsv": "c69dbd512fb06b32bf4180ab727424313a1eb442bebdf9583ee8269cd194b0f4",
+    "source_change/bep.jsonl": "1f2e52eb05e26c2928b4b5314d2ddbd1e064b2b73d53a8baaadf4c06531b17cc",
+    "source_change/command.json": "0b79d8e6fbb5aec58bfc652c45d53b443c15b5f3111044b3bd122c2ef0cf989b",
+    "source_change/execution.json": "15cad375880376565d9157f867cfb66a51e69f487473478c7061c34e84849420",
+    "source_change/profile.json.gz": "097408444d184602cd33a46472e4be81c2494fad36f1713cc0076bbc2e9a7fe2",
+    "source_change/stderr.log": "d25af3646c179a0c62b72ba3fda4865cb32682e94660ad54ab1691f33c4ccfe0",
+    "source_change/stdout.log": "819029c23a1bfbe8c1be2265501e3413743c016784b01a2913c3c0d6a2274c4f",
+    "source_change/verified.json": "01a3af1f781da46d2283bc5d43b6928a5922b9b0983176cf5da226d4dc1c0c3f",
+    "source_restored/bep.jsonl": "29d74b3123fc15edc162ce6e02e593dbd1834b56f2e6a452c393fcff6b0229a8",
+    "source_restored/command.json": "3d32c0f3aef693de56de64903ccf276fcfc06d618e89d0b2c26b75429eb5cc29",
+    "source_restored/execution.json": "1c78c1a5087c8d13f0b829bce3d5c74b91939ee311de2ac0c52a63a93b1aebca",
+    "source_restored/profile.json.gz": "153b1ce6b2eb0e497e33d9a3f73c05f1106259344da725535da16fe81fa7adf3",
+    "source_restored/stderr.log": "b7b1c25f79456ffa8c14fd4a34abf2734a7776757295e2a5b3f749e20801547d",
+    "source_restored/stdout.log": "819029c23a1bfbe8c1be2265501e3413743c016784b01a2913c3c0d6a2274c4f",
+    "source_restored/verified.json": "6825e6694a505c31e268ff44e5d4c64ccbf57078caa141dda3c90acba6849392",
+    "summary.json": "f24e56f6cf47c51898faf1dc4af2e4249789602cd86d6e24e42dcb40dbfaa9c5",
+    "version/command.json": "3284b03cd842e634c879f6bfbe30fd4cd1c4af1ca22f8109ca4a1f4c6427eac1",
+    "version/stderr.log": "5522f2ba89d0c4a5e9297ba22083fcab1807b6bb123c7b145080b00e3c8fbb00",
+    "version/stdout.log": "a86925677f8479f7d617008191b7de4d93ee9d00ffad11f9e19317ec766d043b"
+  }
+}
