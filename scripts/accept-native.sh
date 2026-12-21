@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
-[[ $# == 4 ]] || { echo 'usage: accept-native.sh WORKTREE EVIDENCE CASE_ID IMAGE_ID' >&2; exit 2; }
-repair_parent=/home/agentic/.cache/agentbuild-repair-20261221
+[[ $# == 4 || $# == 5 ]] || { echo 'usage: accept-native.sh WORKTREE EVIDENCE CASE_ID IMAGE_ID [EXPERIMENT_ROOT]' >&2; exit 2; }
+repair_parent=$(realpath -e -- "${5:-/home/agentic/.cache/agentbuild-repair-20261221}")
+[[ -d "$repair_parent" && "$repair_parent" != / ]] || { echo 'require a scoped existing experiment root' >&2; exit 2; }
 worktree=$(realpath -e -- "$1")
 evidence=$(realpath -e -- "$2")
 case_id=$3
 image_id=$4
 [[ $case_id =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$ ]] || { echo 'invalid case ID' >&2; exit 2; }
 [[ $image_id =~ ^sha256:[0-9a-f]{64}$ ]] || { echo 'invalid image ID' >&2; exit 2; }
+[[ "$worktree" != "$repair_parent" && "$evidence" != "$repair_parent" ]] || { echo 'worktree and evidence must be descendants of experiment root' >&2; exit 2; }
 case "$worktree/" in "$repair_parent/"*) ;; *) echo 'worktree escapes repair parent' >&2; exit 2;; esac
 case "$evidence/" in "$repair_parent/"*) ;; *) echo 'evidence escapes repair parent' >&2; exit 2;; esac
 case "$evidence/" in "$worktree/"*) echo 'evidence must be outside writable worktree' >&2; exit 2;; esac

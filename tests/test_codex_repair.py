@@ -1,7 +1,9 @@
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
+import time
 
 import pytest
 
@@ -137,6 +139,41 @@ def test_agent_timeout_is_not_accepted_as_repair(monkeypatch, scenario, tmp_path
 def test_native_process_timeout_is_bounded(tmp_path):
     result = repair.run_logged([sys.executable, "-c", "import time; time.sleep(30)"], tmp_path, tmp_path / "execution", .15)
     assert result["timed_out"] and result["wall_seconds"] < 10
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="Linux process-group regression uses /proc")
+def test_timeout_kills_term_ignoring_descendant_after_leader_exits(tmp_path):
+    pid_file = tmp_path / "grandchild.pid"
+    grandchild = ("import os,signal,sys,time;from pathlib import Path;"
+                  "signal.signal(signal.SIGTERM,signal.SIG_IGN);"
+                  "Path(sys.argv[1]).write_text(str(os.getpid()));time.sleep(60)")
+    parent = (f"import subprocess,sys,time;subprocess.Popen([sys.executable,'-c',{grandchild!r},sys.argv[1]]);"
+              "time.sleep(60)")
+    pid = None
+    try:
+        result = repair.run_logged([sys.executable, "-c", parent, str(pid_file)], tmp_path, tmp_path / "execution", 1)
+        assert result["timed_out"] and result["wall_seconds"] < 10
+        pid = int(pid_file.read_text())
+        status = Path(f"/proc/{pid}/stat")
+        # SIGKILL delivery is asynchronous; the old bug keeps the descendant
+        # sleeping for 60 seconds, while a killed process settles promptly.
+        deadline = time.monotonic() + 1
+        while status.exists() and time.monotonic() < deadline:
+            try:
+                if status.read_text().split()[2] == "Z":
+                    break
+            except FileNotFoundError:
+                break
+            time.sleep(.01)
+        assert not status.exists() or status.read_text().split()[2] == "Z"
+    finally:
+        if pid is None and pid_file.exists():
+            pid = int(pid_file.read_text())
+        if pid is not None:
+            try:
+                os.kill(pid, 9)
+            except ProcessLookupError:
+                pass
 
 
 def test_case_and_evidence_must_stay_outside_agent_worktree(scenario, tmp_path):

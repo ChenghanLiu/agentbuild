@@ -83,7 +83,10 @@ def run_logged(argv, root, directory, timeout, prompt=None):
                 try: os.killpg(child.pid, signal.SIGTERM)
                 except ProcessLookupError: pass
                 try: child.wait(timeout=5)
-                except subprocess.TimeoutExpired:
+                except subprocess.TimeoutExpired: pass
+                finally:
+                    # The leader may exit promptly while its tool descendants
+                    # ignore TERM. The owned group still needs forced cleanup.
                     try: os.killpg(child.pid, signal.SIGKILL)
                     except ProcessLookupError: pass
             else:

@@ -1,0 +1,129 @@
+{
+  "status": "VERIFIED",
+  "scope": "Real pinned gRPC generated-message library plus the original time_test; two worker containers on one machine. Latencies are single observations, not a claimed speedup.",
+  "workload_revision": "96f984744fe728e196c11d33b91b022566c0d40f",
+  "source": "src/proto/grpc/testing/messages.proto",
+  "original_sha256": "07f7894ac17798456c040acf1f558b5c6f3e7a690a20d9cd6693b2867b2d877f",
+  "mutated_sha256": "edd3677b6eabb532833c7fd0e8c2b2cd19d0984eb37f3f50d2d897e6b566f3b8",
+  "restored_sha256": "07f7894ac17798456c040acf1f558b5c6f3e7a690a20d9cd6693b2867b2d877f",
+  "mutation": "An experimental int32 field with unused tag 50000 in SimpleRequest; not a discovered upstream bug.",
+  "first_bootstrap": {
+    "build_status": "VERIFIED",
+    "wall_seconds": 276.1306513729942,
+    "executed_cpp_compiles": 297,
+    "collector_status": "FAILED",
+    "collector_error": "Actual generated messages_gen C++ header/source outputs missing",
+    "scope": "Build/test passed; collector rejected an assumed flat generated-file layout. Failed evidence retained, selector corrected against actual GenProto outputs."
+  },
+  "runs": [
+    {
+      "name": "baseline",
+      "wall_seconds": 24.02912036998896,
+      "observed_spawn_mnemonics": {
+        "CppArchive": 1,
+        "CppCompile": 482,
+        "CppLink": 73,
+        "GenProto": 1,
+        "Genrule": 1,
+        "TestRunner": 1
+      },
+      "executed_cpp_compiles": 0,
+      "all_spawn_cache_hits": 558,
+      "remote_accept_cached": true,
+      "original_google_test_cases": 10,
+      "skipped": 0,
+      "input_sha256": "07f7894ac17798456c040acf1f558b5c6f3e7a690a20d9cd6693b2867b2d877f"
+    },
+    {
+      "name": "generated_change",
+      "wall_seconds": 13.22540419899451,
+      "observed_spawn_mnemonics": {
+        "CppArchive": 1,
+        "CppCompile": 1,
+        "CppLink": 1,
+        "GenProto": 1,
+        "Genrule": 1,
+        "TestRunner": 1
+      },
+      "executed_cpp_compiles": 1,
+      "all_spawn_cache_hits": 0,
+      "remote_accept_cached": true,
+      "original_google_test_cases": 10,
+      "skipped": 0,
+      "input_sha256": "edd3677b6eabb532833c7fd0e8c2b2cd19d0984eb37f3f50d2d897e6b566f3b8"
+    },
+    {
+      "name": "independent_clean",
+      "wall_seconds": 323.55033088399796,
+      "observed_spawn_mnemonics": {
+        "CppArchive": 1,
+        "CppCompile": 482,
+        "CppLink": 73,
+        "GenProto": 1,
+        "Genrule": 1,
+        "TestRunner": 1
+      },
+      "executed_cpp_compiles": 482,
+      "all_spawn_cache_hits": 0,
+      "remote_accept_cached": false,
+      "original_google_test_cases": 10,
+      "skipped": 0,
+      "input_sha256": "edd3677b6eabb532833c7fd0e8c2b2cd19d0984eb37f3f50d2d897e6b566f3b8"
+    },
+    {
+      "name": "compiler_flag_change",
+      "wall_seconds": 54.68905154601089,
+      "observed_spawn_mnemonics": {
+        "CppCompile": 186,
+        "TestRunner": 1
+      },
+      "executed_cpp_compiles": 186,
+      "all_spawn_cache_hits": 0,
+      "remote_accept_cached": true,
+      "original_google_test_cases": 10,
+      "skipped": 0,
+      "input_sha256": "edd3677b6eabb532833c7fd0e8c2b2cd19d0984eb37f3f50d2d897e6b566f3b8"
+    },
+    {
+      "name": "restored_control",
+      "wall_seconds": 12.655644550002762,
+      "observed_spawn_mnemonics": {
+        "CppArchive": 1,
+        "CppCompile": 186,
+        "CppLink": 1,
+        "GenProto": 1,
+        "Genrule": 1,
+        "TestRunner": 1
+      },
+      "executed_cpp_compiles": 0,
+      "all_spawn_cache_hits": 190,
+      "remote_accept_cached": true,
+      "original_google_test_cases": 10,
+      "skipped": 0,
+      "input_sha256": "07f7894ac17798456c040acf1f558b5c6f3e7a690a20d9cd6693b2867b2d877f"
+    }
+  ],
+  "artifact_comparison": {
+    "status": "ARTIFACT_EQUIVALENT",
+    "artifact_count": 4,
+    "reference_manifest_sha256": "6c141e347abee7fc3850fdf265441320292a34988b7768c6cb866dbe13a67ee8",
+    "candidate_manifest_sha256": "5d6d8ce9426664c5e69a2a4f08a51654489b7ab8f11161a1b63bdc44600bb7a6",
+    "paths": [
+      "k8-fastbuild/bin/src/proto/grpc/testing/_virtual_imports/_messages_gen_proto_only/src/proto/grpc/testing/messages_gen.pb.cc",
+      "k8-fastbuild/bin/src/proto/grpc/testing/_virtual_imports/_messages_gen_proto_only/src/proto/grpc/testing/messages_gen.pb.h",
+      "k8-fastbuild/bin/src/proto/grpc/testing/lib_messages_gen_proto_only.a",
+      "k8-fastbuild/bin/src/proto/grpc/testing/lib_messages_gen_proto_only.so"
+    ],
+    "scope": "Exact bytes of explicit artifacts, rehashed from both roots; not build freshness or semantic correctness"
+  },
+  "generated_changed_artifacts": [
+    "k8-fastbuild/bin/src/proto/grpc/testing/_virtual_imports/_messages_gen_proto_only/src/proto/grpc/testing/messages_gen.pb.cc",
+    "k8-fastbuild/bin/src/proto/grpc/testing/_virtual_imports/_messages_gen_proto_only/src/proto/grpc/testing/messages_gen.pb.h",
+    "k8-fastbuild/bin/src/proto/grpc/testing/lib_messages_gen_proto_only.a",
+    "k8-fastbuild/bin/src/proto/grpc/testing/lib_messages_gen_proto_only.so"
+  ],
+  "compiler_flag": "-DAGENTBUILD_FLAG_PROBE=1",
+  "flag_probe_cache_policy": "Normal caching retained; actual remote compile commands contain the added flag. The independent reference alone disables remote result reuse.",
+  "independent_reference_scope": "Fresh output base and real remote compilation with action-result reuse disabled; shared input CAS and OS page cache may remain warm.",
+  "raw_summary_sha256": "45e252ad5a3144ad7c84fe819006c7be8eda29ac41aaa7ee3cc6c23e05e9803b"
+}

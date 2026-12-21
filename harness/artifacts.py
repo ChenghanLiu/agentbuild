@@ -177,6 +177,8 @@ def compare_manifests(reference_path: Path, candidate_path: Path, *, reference_r
                       candidate_root: Path, reference_sha256: str) -> dict:
     if not DIGEST.fullmatch(reference_sha256):
         raise ArtifactError("A pinned reference manifest SHA-256 is required")
+    if artifact_root(reference_root) == artifact_root(candidate_root):
+        raise ArtifactError("Reference and candidate roots must be distinct")
     reference, reference_digest = load_manifest(reference_path)
     candidate, candidate_digest = load_manifest(candidate_path)
     if reference_digest != reference_sha256:

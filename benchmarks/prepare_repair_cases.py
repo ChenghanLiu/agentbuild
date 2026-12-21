@@ -40,7 +40,7 @@ for name in order:
     fault=name.split('-')[0]
     if fault in mutants and mutants[fault]!=mutant: raise SystemExit('Paired seeded inputs differ')
     mutants[fault]=mutant
-    command=['bash','/mnt/d/Projects/AgentBuild/scripts/accept-native.sh','{worktree}','{attempt_dir}',name,args.image_id]
+    command=['bash','/mnt/d/Projects/AgentBuild/scripts/accept-native.sh','{worktree}','{attempt_dir}',name,args.image_id,str(base)]
     case=dict(id=name,workload_revision='96f984744fe728e196c11d33b91b022566c0d40f',allowed_files=[source],
         protected_files={p:hashlib.sha256((worktree/p).read_bytes()).hexdigest() for p in protected},
         target='//test/core/gprpp:time_test',acceptance_command=command,acceptance_bep='{attempt_dir}/bep.json',

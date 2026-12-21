@@ -18,5 +18,5 @@ if ($Operation -eq 'analyze') {
     $impactArgs+=@('--impact-bin','/build/agentbuild-impact')
     foreach ($inputPath in $Changed) { $impactArgs+=@('--changed',$inputPath) }
 }
-& docker run --rm --init --memory 2g --cpus 2 --mount type=volume,source=agentbuild-baseline-work,target=/work --mount type=volume,source=agentbuild-bazel-cache,target=/root/.cache/bazel --mount type=volume,source=agentbuild-owned-cpp-build,target=/build --mount "type=bind,source=$repoRoot,target=/agentbuild,readonly" --mount "type=bind,source=$rawRoot,target=/results" -w /agentbuild $image python3 -m harness.impact_snapshot @impactArgs
+& docker run --rm --init --name agentbuild-workload-runner --memory 2g --cpus 2 --mount type=volume,source=agentbuild-baseline-work,target=/work --mount type=volume,source=agentbuild-bazel-cache,target=/root/.cache/bazel --mount type=volume,source=agentbuild-owned-cpp-build,target=/build --mount "type=bind,source=$repoRoot,target=/agentbuild,readonly" --mount "type=bind,source=$rawRoot,target=/results" -w /agentbuild $image python3 -m harness.impact_snapshot @impactArgs
 if ($LASTEXITCODE -notin @(0,3)) { throw 'Graph capture/analysis refused its input.' }

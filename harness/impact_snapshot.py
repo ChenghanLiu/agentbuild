@@ -11,6 +11,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -26,6 +27,65 @@ CONFIG_NAMES = {"BUILD", "BUILD.bazel", "WORKSPACE", "WORKSPACE.bazel", "MODULE.
                 "MODULE.bazel.lock", ".bazelrc", ".bazelversion", ".bazelignore", "requirements.bazel.txt"}
 TRANSPORT = {"--remote_header", "--remote_cache_header", "--remote_exec_header",
              "--bes_header", "--google_credentials", "--credential_helper"}
+INHERITED_ENV = {"--action_env", "--repo_env", "--host_action_env", "--test_env"}
+
+
+def require_bound_environment(tokens: list[str]) -> None:
+    for index, token in enumerate(tokens):
+        option, separator, value = token.partition("=")
+        if option not in INHERITED_ENV:
+            continue
+        if not separator:
+            value = tokens[index + 1] if index + 1 < len(tokens) else ""
+        if "=" not in value or not value.split("=", 1)[0]:
+            raise ValueError(f"Inherited environment option is unsupported; bind NAME=VALUE explicitly: {option}")
+
+
+def rc_configuration(workload: Path) -> dict[str, str]:
+    """Fingerprint active internal imports; refuse hidden machine RC inputs."""
+    root = workload.resolve()
+    result, active, visited = {}, set(), set()
+
+    def visit(path: Path, optional: bool = False) -> None:
+        try:
+            path = path.resolve()
+        except (OSError, RuntimeError) as exc:
+            raise ValueError(f"Unresolvable RC import: {path}") from exc
+        if not path.is_relative_to(root):
+            raise ValueError(f"External RC import is unsupported: {path}")
+        name = path.relative_to(root).as_posix()
+        if not path.exists():
+            if optional:
+                result[name] = "MISSING_OPTIONAL_RC"
+                return
+            raise ValueError(f"Required RC import is missing: {name}")
+        if not path.is_file() or path in active:
+            raise ValueError(f"Invalid or cyclic RC import: {name}")
+        if path in visited:
+            return
+        contents = path.read_bytes()
+        result[name] = digest(contents)
+        active.add(path)
+        for line in contents.decode("utf-8").replace("\\\r\n", "").replace("\\\n", "").splitlines():
+            tokens = shlex.split(line, comments=True, posix=True)
+            require_bound_environment(tokens)
+            if not tokens or tokens[0] not in {"import", "try-import"}:
+                continue
+            if len(tokens) != 2:
+                raise ValueError(f"Malformed RC import in {name}")
+            imported = tokens[1]
+            if imported.startswith("%workspace%/"):
+                imported_path = root / imported[len("%workspace%/"):]
+            elif Path(imported).is_absolute():
+                imported_path = Path(imported)
+            else:
+                raise ValueError(f"Relative/unsupported RC import in {name}: {imported}")
+            visit(imported_path, tokens[0] == "try-import")
+        active.remove(path)
+        visited.add(path)
+
+    visit(root / ".bazelrc", optional=True)
+    return result
 
 
 def digest(value: bytes) -> str:
@@ -57,6 +117,7 @@ def startup(args) -> list[str]:
 def effective_args(args) -> list[str]:
     if any(not re.fullmatch(r"--[A-Za-z0-9_]+(?:=.*)?", value) for value in args.bazel_arg):
         raise ValueError("Each --bazel-arg must be one complete option; pass option values with =")
+    require_bound_environment(args.bazel_arg)
     return [value for value in baseline.graph_options(args.bazel_arg)
             if value.split("=", 1)[0] not in TRANSPORT]
 
@@ -73,6 +134,7 @@ def tracked_config(workload: Path) -> dict[str, str]:
         if not path.resolve().is_relative_to(workload.resolve()) or not path.is_file():
             raise ValueError(f"Unavailable or external build definition: {relative}")
         result[relative] = digest(path.read_bytes())
+    result.update(rc_configuration(workload))
     return result
 
 

@@ -1,0 +1,82 @@
+{
+  "status": "VERIFIED_NEGATIVE_CONTROLS",
+  "scope": "Real upstream source/test mutations for rejection controls; all original bytes restored. Original acceptance criteria remain fixed.",
+  "revision": "96f984744fe728e196c11d33b91b022566c0d40f",
+  "cases": [
+    {
+      "case": "priming_control",
+      "status": "PASSED",
+      "returncode": 0,
+      "wrapper_exit_code": 0,
+      "error": null,
+      "wall_seconds": 22.784410437001497,
+      "gtest": {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "testcases": 10,
+        "xml_sha256": "e281028a04a4255d2f077b1e76261e3c457da79bd4671bf1fbfe554006d40b98"
+      },
+      "bep": {
+        "status": "PASSED",
+        "target": "//test/core/gprpp:time_test",
+        "test_attempts": 1,
+        "test_results_cached": false,
+        "test_summary_count": 1
+      }
+    },
+    {
+      "case": "missing_input",
+      "status": "FAILED",
+      "returncode": 1,
+      "wrapper_exit_code": 1,
+      "error": "Original gRPC build/test failed with exit 1",
+      "wall_seconds": 9.29387525600032,
+      "gtest": null,
+      "bep": null
+    },
+    {
+      "case": "skipped_test",
+      "status": "FAILED",
+      "returncode": 0,
+      "wrapper_exit_code": 1,
+      "error": "GoogleTest XML reports nonzero skipped",
+      "wall_seconds": 10.996588876994792,
+      "gtest": null,
+      "bep": {
+        "status": "PASSED",
+        "target": "//test/core/gprpp:time_test",
+        "test_attempts": 1,
+        "test_results_cached": false,
+        "test_summary_count": 1
+      }
+    },
+    {
+      "case": "restored_control",
+      "status": "PASSED",
+      "returncode": 0,
+      "wrapper_exit_code": 0,
+      "error": null,
+      "wall_seconds": 9.388877000004868,
+      "gtest": {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "testcases": 10,
+        "xml_sha256": "187e4210e497474b34bbf07d55579b1d10008acf48b91bc3e23924a545715212"
+      },
+      "bep": {
+        "status": "PASSED",
+        "target": "//test/core/gprpp:time_test",
+        "test_attempts": 1,
+        "test_results_cached": false,
+        "test_summary_count": 1
+      }
+    }
+  ],
+  "restored_sha256": {
+    "src/core/lib/gprpp/time.cc": "e2d834e26fca0c256977d700798e2097f07d2c312bfe9df300edf74b0888d8b9",
+    "test/core/gprpp/time_test.cc": "4503d79e7b79a259780ecfa911c81bc6fe87d6099a6a18888158c4ec673115ff"
+  },
+  "raw_summary_sha256": "0a2f9a045181337c7f486965be37eadcc3fe40dbd8c093621294eaf530459169"
+}

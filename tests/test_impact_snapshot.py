@@ -131,3 +131,89 @@ def test_cli_failure_forces_full_validation(setup, monkeypatch):
     monkeypatch.setattr(snapshot, "command", lambda argv, cwd, timeout=300: subprocess.CompletedProcess(argv, 2, b'{}', b"refused"))
     result, code = snapshot.analyze(args)
     assert code == 3 and result["reasons"] == ["impact_cli_refused_or_failed"]
+
+
+@pytest.mark.parametrize("option", ["--action_env", "--repo_env", "--host_action_env", "--test_env"])
+def test_inherited_environment_is_rejected_in_cli_and_active_rc(setup, option):
+    args, _ = setup
+    args.bazel_arg.append(option + "=FEATURE")
+    with pytest.raises(ValueError, match="Inherited environment"):
+        snapshot.effective_args(args)
+    args.bazel_arg.pop()
+    (args.workload / ".bazelrc").write_text("build " + option + " FEATURE\n")
+    with pytest.raises(ValueError, match="Inherited environment"):
+        snapshot.current_metadata(args)
+
+
+def test_bound_quoted_environment_values_and_comments_are_supported(setup):
+    args, _ = setup
+    (args.workload / ".bazelrc").write_text(
+        'build --action_env="FEATURE=quoted value" # --test_env=IGNORED\n'
+        'test --test_env EMPTY=\n'
+        'build --repo_env=REPO=fixed \\\n+ --host_action_env=HOST=fixed\n')
+    args.bazel_arg.append("--action_env=CLI=explicit value")
+    assert ".bazelrc" in snapshot.current_metadata(args)["context"]["configuration"]["build_definitions"]
+
+
+def test_external_rc_import_is_refused(setup, tmp_path):
+    args, _ = setup
+    external = tmp_path / "outside.rc"
+    external.write_text("build --copt=-DVALUE=1\n")
+    (args.workload / ".bazelrc").write_text('import "' + external.as_posix() + '"\n')
+    with pytest.raises(ValueError, match="External RC import"):
+        snapshot.capture(args)
+    assert not args.snapshot.exists()
+
+
+def test_internal_arbitrary_extension_import_changes_context(setup):
+    args, calls = setup
+    (args.workload / ".bazelrc").write_text('import "%workspace%/build flags.txt"\n')
+    imported = args.workload / "build flags.txt"
+    imported.write_text("build --copt=-DVALUE=1\n")
+    snapshot.capture(args)
+    imported.write_text("build --copt=-DVALUE=2\n")
+    result, code = snapshot.analyze(args)
+    assert code == 3 and result["reasons"] == ["current_metadata_mismatch"]
+    assert len(calls) == 1
+
+
+def test_optional_missing_rc_appearance_invalidates_even_if_git_ignored(setup):
+    args, calls = setup
+    (args.workload / ".bazelrc").write_text("try-import %workspace%/optional-flags.txt\n")
+    (args.workload / ".gitignore").write_text("optional-flags.txt\n")
+    before = snapshot.current_metadata(args)
+    assert before["context"]["configuration"]["build_definitions"]["optional-flags.txt"] == "MISSING_OPTIONAL_RC"
+    snapshot.capture(args)
+    (args.workload / "optional-flags.txt").write_text("build --copt=-DNEW=1\n")
+    result, code = snapshot.analyze(args)
+    assert code == 3 and result["reasons"] == ["current_metadata_mismatch"]
+    assert len(calls) == 1
+
+
+@pytest.mark.parametrize("contents,error", [
+    ("import %workspace%/missing.txt\n", "Required RC import is missing"),
+    ("import relative.rc\n", "Relative/unsupported RC import"),
+    ("import %workspace%/.bazelrc\n", "cyclic RC import"),
+])
+def test_ambiguous_missing_or_cyclic_rc_imports_are_rejected(setup, contents, error):
+    args, _ = setup
+    (args.workload / ".bazelrc").write_text(contents)
+    with pytest.raises(ValueError, match=error):
+        snapshot.current_metadata(args)
+
+
+def test_internal_absolute_import_supported_and_symlink_escape_refused(setup, tmp_path):
+    args, _ = setup
+    imported = args.workload / "absolute.txt"
+    imported.write_text("build --copt=-DINSIDE=1\n")
+    (args.workload / ".bazelrc").write_text('import "' + imported.as_posix() + '"\n')
+    assert "absolute.txt" in snapshot.current_metadata(args)["context"]["configuration"]["build_definitions"]
+    external = tmp_path / "outside.txt"
+    external.write_text("build --copt=-DOUTSIDE=1\n")
+    imported.unlink()
+    try:
+        imported.symlink_to(external)
+    except OSError as exc:
+        pytest.skip(f"Host cannot create symlinks: {exc}")
+    with pytest.raises(ValueError, match="External RC import"):
+        snapshot.current_metadata(args)

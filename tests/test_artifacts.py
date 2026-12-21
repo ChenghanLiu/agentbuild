@@ -92,6 +92,16 @@ def test_candidate_cannot_redirect_comparison_to_clean_root(tmp_path, builds):
         compare(paths, builds, pin)
 
 
+def test_same_resolved_roots_cannot_establish_independent_candidate(tmp_path, builds):
+    paths, pin = manifests(tmp_path, [builds[0], builds[0]])
+    with pytest.raises(artifacts.ArtifactError, match="must be distinct"):
+        compare(paths, [builds[0], builds[0]], pin)
+    alias = tmp_path / "clean-alias"
+    symlink_or_skip(builds[0], alias)
+    with pytest.raises(artifacts.ArtifactError, match="must be distinct"):
+        compare(paths, [builds[0], alias], pin)
+
+
 def test_manifest_schema_rejects_ambiguous_records(tmp_path, builds):
     valid = artifacts.create_manifest(builds[0], NAMES, PROVENANCE)
     path = tmp_path / "bad.json"

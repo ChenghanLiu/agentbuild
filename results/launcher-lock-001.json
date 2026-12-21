@@ -1,0 +1,7 @@
+{
+  "status": "VERIFIED",
+  "concurrent_launch_rejected": true,
+  "active_controller_preserved": true,
+  "launch_after_release": "candidate_impact",
+  "scope": "PowerShell entrypoints sharing the agentbuild-workload-runner Docker name; manually launched containers are outside this guard."
+}

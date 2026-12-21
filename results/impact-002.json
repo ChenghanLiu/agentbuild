@@ -1,0 +1,29 @@
+{
+  "scope": "Refreshed under the strict RC/import/environment policy; conservative advisory results.",
+  "snapshot_capture_seconds": 23.11533958200016,
+  "graph_sha256": "2ed80019a71f87439ca2e104ebbfcf18374396004e169b713e8aafbf37400780",
+  "records": {
+    "time": {
+      "candidate_action_count": 8,
+      "candidate_compile_count": 1,
+      "validation_targets": [
+        "//test/core/gprpp:time_test"
+      ],
+      "analysis_wall_seconds": 1.8679551090026507,
+      "current_context_wall_seconds": 1.4867283970088465,
+      "impact_cli_wall_seconds": 0.3661486819910351
+    },
+    "header": {
+      "candidate_action_count": 71,
+      "candidate_compile_count": 40,
+      "validation_targets": [
+        "//test/core/gprpp:bitset_test",
+        "//test/core/gprpp:table_test",
+        "//test/core/gprpp:time_test"
+      ],
+      "analysis_wall_seconds": 1.7836680679902202,
+      "current_context_wall_seconds": 1.4015857609920204,
+      "impact_cli_wall_seconds": 0.36561317299492657
+    }
+  }
+}
