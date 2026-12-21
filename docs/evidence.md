@@ -32,3 +32,11 @@ Three subsequent warm runs used separate fresh local output bases and the same p
 `remote-unavailable-001` used an unreachable executor with fallback disabled. The command failed with an actual connection error and zero execution; the harness accepted this only as an expected negative control. Raw logs, configuration, profiles, BEP and RPC streams are local; `results/remote-cases.json` defines the action-cache lookup denominator and retains measured summaries.
 
 The first spawn parser counted a legacy `cacheHit` field; actual Bazel 6.4 uses `remoteCacheHit`. The parser was corrected and regression-tested from the observed schema. Cache claims above are independently supported by runner names and RPC action-result records, rather than the earlier generic counter.
+
+## Owned C++20 impact analysis
+
+The C++ importer expands dependency sets and artifact producers, including Middleman nodes. It rejects malformed/cyclic graphs and requests full validation for unknown inputs, changed generated outputs, stale metadata or no reachable test. Thirteen GoogleTests pass under Clang 14 UBSan. The Python snapshot boundary records graph hashes and actual tool/configuration fingerprints, recomputes current context and isolates verified graph bytes before calling C++; twelve boundary tests pass.
+
+A real three-root snapshot (`time_test`, `bitset_test`, `table_test`) required 22.169 seconds to capture. Source impact identified one candidate compile and only `time_test`; the shared header identified 40 candidate compiles and all three roots. Source analysis took 1.727 seconds including fresh context checks; the Debug/UBSan C++ CLI portion was 0.366 seconds. These are measured costs, not an optimization claim. Graph enrichment is separate from agent feedback timings. Actual observed time_test rebuild outputs are covered by these conservative candidates. See `results/impact-001.json`.
+
+No custom compilation scheduler was added: Bazel already supplies it. A custom validation scheduler has not yet been justified by observed independent workloads and remains unimplemented.

@@ -28,3 +28,15 @@ Distributed compilation on two identifiable Buildbarn workers and shared-cache r
 ```
 
 The first remote command requires an unprimed remote action cache for its strict uncached-compilation gate. For repeated compilation with an already primed cache, use `run-remote-case.ps1 -Mode uncached`; it bypasses action-result acceptance while retaining shared input blobs. Fresh cache namespaces and input-cache state must be recorded before calling an experiment cold.
+
+## Owned impact analysis
+
+The implemented C++20 component provides conservative dependency-impact context for external validation and diagnostics. It consumes real Bazel action data, traverses Middleman/producer edges and refuses unsafe targeted selection. The Python boundary binds snapshots to actual graph/configuration/toolchain fingerprints. It runs in advisory mode; Bazel remains the execution authority.
+
+```powershell
+./scripts/test-owned.ps1
+./scripts/run-impact.ps1 -Operation capture -SnapshotId new-impact
+./scripts/run-impact.ps1 -Operation analyze -SnapshotId new-impact -Changed src/core/lib/gprpp/time.cc
+```
+
+Snapshot capture/analysis costs are reported separately. Unknown inputs, stale fingerprints and unavailable metadata require full validation; malformed C++ input exits nonzero. Raw snapshots, dependencies and compiled products stay outside Git.

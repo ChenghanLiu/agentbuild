@@ -1,0 +1,40 @@
+{
+  "scope": "C++20 conservative offline diagnostic/validation candidates, not a Bazel execution scheduler or exact include-use oracle. Shadow-mode comparison covers observed time_test rebuilds; no validation performance improvement claimed.",
+  "cpp_tests": {
+    "count": 13,
+    "sanitizer": "Clang14 UBSan",
+    "passed": true
+  },
+  "snapshot_capture_seconds": 22.168671569990693,
+  "graph_sha256": "2ed80019a71f87439ca2e104ebbfcf18374396004e169b713e8aafbf37400780",
+  "records": {
+    "source": {
+      "candidate_action_count": 8,
+      "candidate_compile_count": 1,
+      "validation_targets": [
+        "//test/core/gprpp:time_test"
+      ],
+      "analysis_wall_seconds": 1.7266334690066287,
+      "current_context_wall_seconds": 1.3439924650010653,
+      "impact_cli_wall_seconds": 0.36582996501238085,
+      "observed_compile_count_in_original_time_test_scope": 1,
+      "observed_outputs_covered": true,
+      "raw_result_sha256": "a2884983ae76f913f187674a7c524849ab63a5cdac077430e6f27b85a29e45bf"
+    },
+    "shared_header": {
+      "candidate_action_count": 71,
+      "candidate_compile_count": 40,
+      "validation_targets": [
+        "//test/core/gprpp:bitset_test",
+        "//test/core/gprpp:table_test",
+        "//test/core/gprpp:time_test"
+      ],
+      "analysis_wall_seconds": 1.7190462349972222,
+      "current_context_wall_seconds": 1.3428730540035758,
+      "impact_cli_wall_seconds": 0.36553955600538757,
+      "observed_compile_count_in_original_time_test_scope": 5,
+      "observed_outputs_covered": true,
+      "raw_result_sha256": "11daae00161fe38b3b139c75c231992904ec7120a83022f5a591bf0471351f1d"
+    }
+  }
+}
