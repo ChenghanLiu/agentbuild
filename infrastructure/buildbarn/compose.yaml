@@ -1,0 +1,121 @@
+name: agentbuild-buildbarn-202412
+
+x-runner: &runner
+  image: agentbuild/baseline:grpc-1.62.2-bazel-6.4.0
+  platform: linux/amd64
+  entrypoint: ["/bin/sh", "-ec"]
+  command: ["exec /bb/tini -v -- /bb/bb_runner /config/runner.jsonnet"]
+  network_mode: none
+  cpus: 1.0
+  mem_limit: 1g
+  user: "0:0"
+  restart: unless-stopped
+  depends_on:
+    runner-installer:
+      condition: service_completed_successfully
+    volume-init:
+      condition: service_completed_successfully
+
+x-worker: &worker
+  image: ghcr.io/buildbarn/bb-worker@sha256:8541814732aa0d45424f2be340e6aa67294580c13aa5a32ba25f933b60e578e3
+  platform: linux/amd64
+  user: "0:0"
+  mem_limit: 192m
+  cpus: 0.5
+  restart: unless-stopped
+  depends_on:
+    scheduler:
+      condition: service_started
+    volume-init:
+      condition: service_completed_successfully
+
+services:
+  volume-init:
+    image: agentbuild/baseline:grpc-1.62.2-bazel-6.4.0
+    platform: linux/amd64
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - >-
+        mkdir -p /storage/cas/persistent_state /storage/ac/persistent_state
+        /worker-a/build /worker-a/cache /worker-b/build /worker-b/cache;
+        chmod 0700 /storage /storage/cas /storage/ac
+        /storage/cas/persistent_state /storage/ac/persistent_state
+        /worker-a/cache /worker-b/cache;
+        chmod 0777 /worker-a /worker-a/build /worker-b /worker-b/build
+    user: "0:0"
+    network_mode: none
+    mem_limit: 64m
+    volumes:
+      - storage:/storage
+      - worker-a:/worker-a
+      - worker-b:/worker-b
+
+  storage:
+    image: ghcr.io/buildbarn/bb-storage@sha256:40b87afab3e20346fcbe703746262559209fa6f58793c839d9b402bc5cd2ef63
+    platform: linux/amd64
+    command: ["/config/storage.jsonnet"]
+    user: "0:0"
+    mem_limit: 384m
+    cpus: 1.0
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${AGENTBUILD_REMOTE_PORT:-8980}:8980"
+    volumes:
+      - ./config:/config:ro
+      - storage:/storage
+    depends_on:
+      volume-init:
+        condition: service_completed_successfully
+
+  scheduler:
+    image: ghcr.io/buildbarn/bb-scheduler@sha256:8cf7e2925b33070f63674eb34238c38713a8c44f9394c55cf7725b449ab12b32
+    platform: linux/amd64
+    command: ["/config/scheduler.jsonnet"]
+    user: "0:0"
+    mem_limit: 192m
+    cpus: 0.5
+    restart: unless-stopped
+    volumes:
+      - ./config:/config:ro
+
+  runner-installer:
+    image: ghcr.io/buildbarn/bb-runner-installer@sha256:45bab5921bb86d20b9f9814c56ecbebb1f9f5b1cf7de404513441c0e25b1d47f
+    platform: linux/amd64
+    mem_limit: 64m
+    network_mode: none
+    volumes:
+      - runner-binaries:/bb
+
+  worker-a:
+    <<: *worker
+    command: ["/config/worker-a.jsonnet"]
+    volumes:
+      - ./config:/config:ro
+      - worker-a:/worker
+
+  worker-b:
+    <<: *worker
+    command: ["/config/worker-b.jsonnet"]
+    volumes:
+      - ./config:/config:ro
+      - worker-b:/worker
+
+  runner-a:
+    <<: *runner
+    volumes:
+      - ./config:/config:ro
+      - runner-binaries:/bb:ro
+      - worker-a:/worker
+
+  runner-b:
+    <<: *runner
+    volumes:
+      - ./config:/config:ro
+      - runner-binaries:/bb:ro
+      - worker-b:/worker
+
+volumes:
+  storage:
+  runner-binaries:
+  worker-a:
+  worker-b:

@@ -18,4 +18,13 @@ Raw local output goes to ignored `results/raw/<run-id>/`. Source and build cache
 
 Bazel owns actual action-graph and execution semantics. Buildbarn will supply remote execution and shared content-addressable storage. AgentBuild owns experiment orchestration, analysis and independent verification; it does not implement either upstream system. Custom C++ components will be selected from observed workflow problems after the real baseline and remote-execution investigation.
 
-Distributed execution, custom graph analysis, validation scheduling and Codex experiments are not yet verified. Swift Build research is a separate later project.
+Distributed compilation on two identifiable Buildbarn workers and shared-cache reuse are executed; see `docs/evidence.md` and the small summaries under `results/`. Workers are containers on one physical machine. Custom analysis, validation orchestration and Codex experiments remain separately gated. Swift Build research is a later project.
+
+```powershell
+./scripts/start-buildbarn.ps1
+./scripts/run-remote.ps1 -RunId remote-new-cold
+./scripts/run-remote-case.ps1 -Mode warm -RunId remote-new-warm
+./scripts/run-remote-case.ps1 -Mode unavailable -RunId remote-new-negative
+```
+
+The first remote command requires an unprimed remote action cache for its strict uncached-compilation gate. For repeated compilation with an already primed cache, use `run-remote-case.ps1 -Mode uncached`; it bypasses action-result acceptance while retaining shared input blobs. Fresh cache namespaces and input-cache state must be recorded before calling an experiment cold.

@@ -202,10 +202,10 @@ def execution_metrics(path: Path, *, remote_only: bool = False) -> dict[str, obj
         "spawn_entries": len(entries),
         "mnemonics": dict(Counter(e.get("mnemonic", "unknown") for e in entries)),
         "runners": dict(Counter(e.get("runner", "unknown") for e in entries)),
-        "reported_cache_hits": sum(bool(e.get("cacheHit")) for e in entries),
+        "reported_cache_hits": sum(bool(e.get("remoteCacheHit") or e.get("cacheHit")) for e in entries),
         "failed_spawn_entries": sum(int(e.get("exitCode", 0)) != 0 for e in entries),
         "remote_cpp_spawn_entries": len(remote_cpp),
-        "remote_cpp_uncached_entries": sum(not entry.get("cacheHit") and entry.get("runner") == "remote" for entry in remote_cpp),
+        "remote_cpp_uncached_entries": sum(not (entry.get("remoteCacheHit") or entry.get("cacheHit")) and entry.get("runner") == "remote" for entry in remote_cpp),
         "remote_only_enforced": remote_only,
         "scope": "Bazel spawn execution log; not all analysis/cache decisions are spawn entries",
     }

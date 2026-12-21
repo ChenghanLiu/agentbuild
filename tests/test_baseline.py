@@ -182,6 +182,15 @@ def test_dirty_workload_is_rejected_before_any_bazel(monkeypatch,checkout,tmp_pa
     assert "modified tracked files" in summary["error"]
 
 
+def test_bazel6_remote_cache_hit_field_is_counted(tmp_path):
+    path=tmp_path/'execution.json'
+    # Field name observed in the real Bazel 6.4 warm-cache log.
+    path.write_text(json.dumps(dict(mnemonic='CppCompile',runner='remote',remoteCacheHit=True)))
+    metrics=baseline.execution_metrics(path,remote_only=True)
+    assert metrics['reported_cache_hits']==1
+    assert metrics['remote_cpp_uncached_entries']==0
+
+
 def test_mutation_requires_observed_compilation_and_restores_on_rejection(monkeypatch,checkout,tmp_path):
     fake_bazel(monkeypatch,no_compile_step="source_change")
     assert baseline.main(arguments(checkout,tmp_path))==1

@@ -1,0 +1,64 @@
+{
+  "scope": "Single physical machine; each warm run uses fresh local Bazel action/output state and a primed shared remote AC/CAS. No custom optimization or multi-machine scalability claim.",
+  "cache_rate_denominator": "Successful action-result lookups plus NOT_FOUND action-result lookups in captured RPC logs; uncached TestRunner work is separate.",
+  "cases": [
+    {
+      "run": "remote-unavailable-001",
+      "status": "VERIFIED",
+      "mode": "unavailable",
+      "wall_seconds": 1.773492610998801,
+      "cpp_remote_cache_hits": null,
+      "action_cache_hits": 0,
+      "action_cache_misses": 0,
+      "action_cache_hit_rate": null,
+      "worker_successful_cpp_compile_counts": {},
+      "expected_failure": "EXPECTED_REMOTE_UNAVAILABLE",
+      "raw_summary_sha256": "87ecf8c31fb13a1561db546159a10372b6a89bec023182f8755af7eff918fbcb"
+    },
+    {
+      "run": "remote-warm-001",
+      "status": "VERIFIED",
+      "mode": "warm",
+      "wall_seconds": 29.644531302998075,
+      "cpp_remote_cache_hits": 256,
+      "action_cache_hits": 256,
+      "action_cache_misses": 0,
+      "action_cache_hit_rate": 1.0,
+      "worker_successful_cpp_compile_counts": {},
+      "expected_failure": null,
+      "raw_summary_sha256": "9b02c634dd3c28383653d4d714d1330b2297bb65d68f701604849e77ed3d6e3f"
+    },
+    {
+      "run": "remote-warm-002",
+      "status": "VERIFIED",
+      "mode": "warm",
+      "wall_seconds": 19.08937207199051,
+      "cpp_remote_cache_hits": 256,
+      "action_cache_hits": 256,
+      "action_cache_misses": 0,
+      "action_cache_hit_rate": 1.0,
+      "worker_successful_cpp_compile_counts": {},
+      "expected_failure": null,
+      "raw_summary_sha256": "f2c6a7127c03d60a29e5243e9f24f84dd26e244b9c73167435bcdd4cd814994e"
+    },
+    {
+      "run": "remote-warm-003",
+      "status": "VERIFIED",
+      "mode": "warm",
+      "wall_seconds": 17.7451933859993,
+      "cpp_remote_cache_hits": 256,
+      "action_cache_hits": 256,
+      "action_cache_misses": 0,
+      "action_cache_hit_rate": 1.0,
+      "worker_successful_cpp_compile_counts": {},
+      "expected_failure": null,
+      "raw_summary_sha256": "e9ff79c42471dd6345afdaaa74f52c70ed15903beabea67e69aaf85f559affc6"
+    }
+  ],
+  "warm_statistics": {
+    "samples": 3,
+    "median_seconds": 19.08937207199051,
+    "min_seconds": 17.7451933859993,
+    "max_seconds": 29.644531302998075
+  }
+}

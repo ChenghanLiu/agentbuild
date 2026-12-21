@@ -21,4 +21,14 @@ The shared header reaches compile inputs through a `Middleman` producer. A direc
 
 ## Remote bring-up
 
-Two Buildbarn worker/runner pairs were started, but service startup is not remote execution evidence. Initial registration rejected unsorted execution properties; the worker configuration was corrected to lexicographic order. The first remote attempt (`remote-001`) failed before compilation: Bazel `fetch` did not accept spawn-strategy flags and the selected newer Buildbarn server required REAPI >=2.3 while Bazel 6.4.0 advertises 2.0. Raw failure logs are retained. Compatible version selection and remote execution verification are in progress; no remote success is claimed here.
+Initial registration rejected unsorted execution properties; the worker configuration was corrected to lexicographic order. The first remote attempt (`remote-001`) failed before compilation: Bazel `fetch` did not accept spawn-strategy flags and the selected newer Buildbarn server required REAPI >=2.3 while Bazel 6.4.0 advertises 2.0. Raw failure logs are retained. The deployment was replaced with an immutable December 2024 set supporting REAPI 2.0-2.3, in a new namespace with fresh volumes; incompatible old state was preserved.
+
+## Verified distributed execution and shared caching
+
+`remote-002` passed all six scenarios and all ten original tests per scenario. The cold run took 55.222 seconds and executed 185 compiles, 71 links and one TestRunner remotely. RPC execution metadata proves 80 compiles on worker-a and 105 on worker-b. No local C++ runner was accepted. This validates two workers on one machine, not multi-machine scale. Transport/client CPU allocations differ from the local-only configuration; these single cold observations do not establish a speedup.
+
+Three subsequent warm runs used separate fresh local output bases and the same primed shared cache. All 256 C++ compile/link results were remote cache hits; zero C++ actions executed, while the original tests executed remotely again. Wall times were 29.645, 19.089 and 17.750 seconds (median 19.089). Variability and upstream Bazel/Buildbarn caching benefits must remain separate from owned AgentBuild value.
+
+`remote-unavailable-001` used an unreachable executor with fallback disabled. The command failed with an actual connection error and zero execution; the harness accepted this only as an expected negative control. Raw logs, configuration, profiles, BEP and RPC streams are local; `results/remote-cases.json` defines the action-cache lookup denominator and retains measured summaries.
+
+The first spawn parser counted a legacy `cacheHit` field; actual Bazel 6.4 uses `remoteCacheHit`. The parser was corrected and regression-tested from the observed schema. Cache claims above are independently supported by runner names and RPC action-result records, rather than the earlier generic counter.
