@@ -1,0 +1,144 @@
+{
+  "bazel_reported_critical_path_seconds": 3.64,
+  "bazel_reported_elapsed_seconds": 53.204,
+  "cache": {
+    "denominator": "Observed GetActionResult successful hit or NOT_FOUND response records; excludes CAS reads and ExecuteResponse caching.",
+    "hit_rate": 0.0,
+    "hits": 0,
+    "misses": 256
+  },
+  "chrome_trace_units": {
+    "critical_component_sum_seconds": 3.640991,
+    "dur": "microseconds",
+    "ts": "microseconds",
+    "validated_against_pinned_parser": "https://github.com/bazelbuild/bazel/blob/50b61e38fb6eaa08a6c811a313824a59f1c2abbf/src/main/java/com/google/devtools/build/lib/profiler/TraceEvent.java"
+  },
+  "cold_directory": "D:\\Projects\\AgentBuild\\results\\raw\\remote-002\\cold",
+  "created_at_utc": "2026-12-21T03:17:16.067763+00:00",
+  "critical_components": [
+    {
+      "duration_seconds": 0.008873,
+      "name": "action 'Writing script external/com_google_googletest/gtest.cppmap'"
+    },
+    {
+      "duration_seconds": 3.070793,
+      "name": "action 'Compiling googletest/src/gtest.cc'"
+    },
+    {
+      "duration_seconds": 0.21269,
+      "name": "action 'Linking external/com_google_googletest/libgtest.so'"
+    },
+    {
+      "duration_seconds": 0.001025,
+      "name": "action 'SolibSymlink _solib_k8/libexternal_Scom_Ugoogle_Ugoogletest_Slibgtest.so'"
+    },
+    {
+      "duration_seconds": 0.149556,
+      "name": "action 'Linking test/core/gprpp/time_test'"
+    },
+    {
+      "duration_seconds": 0.000194,
+      "name": "runfiles for //test/core/gprpp:time_test"
+    },
+    {
+      "duration_seconds": 0.19786,
+      "name": "action 'Testing //test/core/gprpp:time_test'"
+    }
+  ],
+  "critical_path_source": "Bazel stderr and Bazel-supplied trace components; no AgentBuild dependency-path algorithm",
+  "input_sha256": {
+    "execution.json": "6e5038f4bd54f2b77190f0099be7ff241cba420d0fafda207febfe0897011882",
+    "profile.json.gz": "7e6a5ee11a678289f8dd4dff43ca0b2c2144939be8c5790eafd9b1e22a60f4f4",
+    "remote-metadata.json": "a7a89db06126b9ebdb8f78535ba6b783aff113742d4790f181f5090600e19886",
+    "stderr.log": "9761d9f6098fdac9d13d2dec9664a53d46346b91910c4cae04a680a62f5a607b"
+  },
+  "interval_scope": "Worker execution, queue, fetch and upload are server timestamps; RPC wall is client-call elapsed time. Sums are overlapping work, not build wall time.",
+  "join": "REAPI RequestMetadata.action_id == ExecuteRequest.action_digest.hash == SpawnExec.digest.hash; all compile records matched exactly once",
+  "limitations": [
+    "One cold run, one physical Docker Desktop machine, two one-slot workers; not multi-machine scalability or statistical speedup evidence.",
+    "Workers capped at one CPU/one GiB each; client jobs=2. Per-action duration includes these experimental resource constraints.",
+    "Bazel elapsed time, its reported dependency critical path, and aggregate worker work are different measurements."
+  ],
+  "matched_successful_remote_compiles": 185,
+  "observation": "Among all 185 matched successful remote compiles, external/com_google_googletest/googletest/src/gtest.cc had the longest worker execution (2.374833s). This ranks actual compile cost and does not establish an optimization benefit.",
+  "observed_graph_counts": {
+    "action_count": 825,
+    "artifact_count": 1608,
+    "cpp_compile_count": 185,
+    "cpp_link_count": 71,
+    "dependency_set_count": 770
+  },
+  "source_sha256": "d8cbeb2aaaeec91ab785124d2c2abb6363802032d4a7af8d089cb182d03c68e8",
+  "status": "ANALYZED_RETAINED_EVIDENCE",
+  "top_five_worker_compiles": [
+    {
+      "action_digest": "8985a00e09938ea4aaa950f99715c07e05ec8728a6eb78519533badb418a525c",
+      "input_fetch_seconds": 0.094566062,
+      "output_upload_seconds": 0.016040426,
+      "rpc_wall_seconds": 2.505,
+      "scheduler_queue_seconds": 0.005079509,
+      "source": "external/com_google_googletest/googletest/src/gtest.cc",
+      "target": "@com_google_googletest//:gtest",
+      "worker": "{\"host\":\"single-docker-desktop-machine\",\"hostname\":\"worker-a\",\"slot\":\"0\"}",
+      "worker_execution_seconds": 2.374833261
+    },
+    {
+      "action_digest": "3a350081ea1a096e52fd6a99f0abe49bdff5a1e58dadc8a9b9031682c7fdfab8",
+      "input_fetch_seconds": 0.50506195,
+      "output_upload_seconds": 0.007458712,
+      "rpc_wall_seconds": 2.159,
+      "scheduler_queue_seconds": 0.000654401,
+      "source": "test/core/gprpp/time_test.cc",
+      "target": "//test/core/gprpp:time_test",
+      "worker": "{\"host\":\"single-docker-desktop-machine\",\"hostname\":\"worker-b\",\"slot\":\"0\"}",
+      "worker_execution_seconds": 1.633992289
+    },
+    {
+      "action_digest": "952435abad056f16a9bc6d61691274acf90159d233c8efd6f06087c3d7c6f728",
+      "input_fetch_seconds": 0.026953048,
+      "output_upload_seconds": 0.007743913,
+      "rpc_wall_seconds": 1.432,
+      "scheduler_queue_seconds": 0.0003769,
+      "source": "external/com_google_absl/absl/flags/reflection.cc",
+      "target": "@com_google_absl//absl/flags:reflection",
+      "worker": "{\"host\":\"single-docker-desktop-machine\",\"hostname\":\"worker-b\",\"slot\":\"0\"}",
+      "worker_execution_seconds": 1.39285703
+    },
+    {
+      "action_digest": "2ae221908df925db1095d346cd1ee6f209e7f0e7cf26555f21bc124f4110f84e",
+      "input_fetch_seconds": 0.007693514,
+      "output_upload_seconds": 0.00667692,
+      "rpc_wall_seconds": 1.246,
+      "scheduler_queue_seconds": 0.000432801,
+      "source": "external/com_google_googletest/googlemock/src/gmock-spec-builders.cc",
+      "target": "@com_google_googletest//:gtest",
+      "worker": "{\"host\":\"single-docker-desktop-machine\",\"hostname\":\"worker-a\",\"slot\":\"0\"}",
+      "worker_execution_seconds": 1.225821077
+    },
+    {
+      "action_digest": "3e393a7cc474f86e6c7d558b66145bc9c4f7323dc26db680096e77a7534beeb0",
+      "input_fetch_seconds": 0.013721842,
+      "output_upload_seconds": 0.006453922,
+      "rpc_wall_seconds": 1.107,
+      "scheduler_queue_seconds": 0.000399501,
+      "source": "external/com_google_absl/absl/strings/cord.cc",
+      "target": "@com_google_absl//absl/strings:cord",
+      "worker": "{\"host\":\"single-docker-desktop-machine\",\"hostname\":\"worker-a\",\"slot\":\"0\"}",
+      "worker_execution_seconds": 1.08287215
+    }
+  ],
+  "warm_action_cache": {
+    "denominator": "Observed GetActionResult successful hit or NOT_FOUND response records; excludes CAS reads and ExecuteResponse caching.",
+    "hit_rate": 1.0,
+    "hits": 256,
+    "misses": 0
+  },
+  "warm_directory": "D:\\Projects\\AgentBuild\\results\\raw\\remote-warm-003\\test",
+  "warm_metadata_sha256": "dc5bc99dff2cf16387337eada3548ba79311e42f22e822f90c501737ef3a2cdf",
+  "worker_compile_counts": {
+    "{\"host\":\"single-docker-desktop-machine\",\"hostname\":\"worker-a\",\"slot\":\"0\"}": 80,
+    "{\"host\":\"single-docker-desktop-machine\",\"hostname\":\"worker-b\",\"slot\":\"0\"}": 105
+  },
+  "worker_compile_interval_sum_seconds": 77.34297397,
+  "worker_compile_median_seconds": 0.401786705
+}

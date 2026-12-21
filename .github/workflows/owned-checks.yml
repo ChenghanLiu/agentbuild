@@ -1,0 +1,31 @@
+name: Owned component checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cpp-and-python:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build pinned Linux toolchain
+        run: docker build -f infrastructure/Dockerfile.baseline -t agentbuild/baseline:grpc-1.62.2-bazel-6.4.0 .
+      - name: Execute C++ UBSan and Python checks
+        run: >-
+          docker run --rm --memory 1g --cpus 1
+          --mount "type=bind,source=$GITHUB_WORKSPACE,target=/agentbuild,readonly"
+          --mount type=volume,source=agentbuild-owned-cpp-build,target=/build
+          -w /agentbuild agentbuild/baseline:grpc-1.62.2-bazel-6.4.0
+          bash -lc 'cmake -S /agentbuild -B /build -G Ninja -DCMAKE_CXX_COMPILER=clang++-14 -DCMAKE_BUILD_TYPE=Debug -DAGENTBUILD_SANITIZER=undefined
+          && cmake --build /build -j1
+          && UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1 ctest --test-dir /build --output-on-failure
+          && python3 -m pytest tests -q -p no:cacheprovider'
