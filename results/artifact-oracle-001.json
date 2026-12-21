@@ -1,0 +1,40 @@
+{
+  "status": "VERIFIED",
+  "scope": "Restored original source/header: local clean-state build versus remote incremental-restored outputs. Not a semantic-mutant clean-build comparison or all invalidations.",
+  "semantic_recipe_count": 256,
+  "linked_artifact_count": 71,
+  "reference_manifest_sha256": "dd524ade3bd701300bb2dc15f2858cee6d8a48722bf670962d4b3cf918161d2e",
+  "image_id": "sha256:2f179af038d03c2285c61e90a599dcac751529377b6f0bb0230e3d7a617635bf",
+  "script_sha256": "968cf7c2dbf8d4b9c8565d2d6bfaac012fbe1fbc1863508f85300a05f952be22",
+  "negative_controls": [
+    {
+      "case": "corrupt_copied_binary",
+      "path": "bazel-out/k8-fastbuild/bin/test/core/gprpp/time_test",
+      "reason": "Candidate live artifact differs from its manifest: bazel-out/k8-fastbuild/bin/test/core/gprpp/time_test",
+      "status": "REJECTED_AS_REQUIRED"
+    },
+    {
+      "case": "missing_copied_library",
+      "path": "bazel-out/k8-fastbuild/bin/external/com_google_absl/absl/base/libbase.so",
+      "reason": "Artifact is missing or a symlink is broken: bazel-out/k8-fastbuild/bin/external/com_google_absl/absl/base/libbase.so",
+      "status": "REJECTED_AS_REQUIRED"
+    }
+  ],
+  "positive_artifact_count": 71,
+  "restored_status": "ARTIFACT_EQUIVALENT",
+  "local_test_evidence": {
+    "status": "PASSED",
+    "target": "//test/core/gprpp:time_test",
+    "test_attempts": 1,
+    "test_results_cached": false,
+    "test_summary_count": 1
+  },
+  "remote_test_evidence": {
+    "status": "PASSED",
+    "target": "//test/core/gprpp:time_test",
+    "test_attempts": 1,
+    "test_results_cached": false,
+    "test_summary_count": 1
+  },
+  "raw_report_sha256": "2b11a453fec814f7d77b39e9fe3a19532f16a0951056fb7932eebbbae008ec7f"
+}

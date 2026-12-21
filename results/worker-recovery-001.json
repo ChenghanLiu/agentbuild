@@ -1,0 +1,51 @@
+{
+  "status": "VERIFIED_UPSTREAM_RECOVERY",
+  "scope": "Bazel/Buildbarn recovery on one physical machine; AgentBuild injects/records/verifies, not a custom distributed scheduler.",
+  "injection": {
+    "stoppedAtUtc": "2026-12-21T03:07:14.4130985Z",
+    "method": "docker compose stop --timeout 0 worker-a runner-a",
+    "scope": "Only AgentBuild worker-a and runner-a; worker-b remains running"
+  },
+  "recovery": {
+    "resumedAtUtc": "2026-12-21T03:07:46.5369841Z",
+    "method": "docker compose up -d runner-a worker-a"
+  },
+  "wall_seconds": 76.29069206099666,
+  "tests": [
+    {
+      "status": "PASSED",
+      "target": "//test/core/gprpp:time_test",
+      "test_attempts": 1,
+      "test_results_cached": false,
+      "test_summary_count": 1
+    },
+    {
+      "status": "PASSED",
+      "target": "//test/core/gprpp:bitset_test",
+      "test_attempts": 1,
+      "test_results_cached": false,
+      "test_summary_count": 1
+    },
+    {
+      "status": "PASSED",
+      "target": "//test/core/gprpp:table_test",
+      "test_attempts": 1,
+      "test_results_cached": false,
+      "test_summary_count": 1
+    }
+  ],
+  "worker_successful_cpp_compile_counts": {
+    "{\"host\":\"single-docker-desktop-machine\",\"hostname\":\"worker-a\",\"slot\":\"0\"}": 33,
+    "{\"host\":\"single-docker-desktop-machine\",\"hostname\":\"worker-b\",\"slot\":\"0\"}": 154
+  },
+  "recovered_actions": [
+    {
+      "action_id": "e391cc6d117cb8b6f8817df32c3763827ebf2407c900f19729bce4c95d9ef5a3",
+      "target": "@com_google_absl//absl/crc:crc_internal",
+      "failed_worker": "{\"host\":\"single-docker-desktop-machine\",\"hostname\":\"worker-a\",\"slot\":\"0\"}",
+      "successful_worker": "{\"host\":\"single-docker-desktop-machine\",\"hostname\":\"worker-b\",\"slot\":\"0\"}",
+      "execution_status": 14,
+      "failure_to_success_seconds": 1.003
+    }
+  ]
+}
