@@ -98,6 +98,17 @@ def test_graph_requires_real_mutation_inputs_and_compile_link_actions(tmp_path):
         baseline.summarize_aquery(path,["src/test.h"])
 
 
+def test_middleman_producer_edges_preserve_header_consumers(tmp_path):
+    data=graph()
+    data["artifacts"].append(dict(id=3,execPath="middleman"))
+    data["depSetOfFiles"].append(dict(id=3,directArtifactIds=[3]))
+    data["actions"].append(dict(mnemonic="Middleman",inputDepSetIds=[2],outputIds=[3]))
+    data["actions"][0]["inputDepSetIds"]=[3]
+    path=tmp_path/"graph.json"
+    path.write_text(json.dumps(data),encoding="utf-8")
+    assert baseline.summarize_aquery(path,["src/test.h"])["mutation_input_compile_consumers"]=={"src/test.h":1}
+
+
 @pytest.fixture
 def checkout(tmp_path):
     path=tmp_path/"grpc"
@@ -208,3 +219,15 @@ def test_command_timeout_is_retained_and_bounded(checkout,tmp_path):
     retained=json.loads((runner.results/"hang/command.json").read_text())
     assert retained["status"]=="TIMEOUT"
     assert retained["wall_seconds"]<10
+
+
+def test_fetch_never_receives_execution_only_flags_and_graph_retains_configuration():
+    options=["--repository_cache=/cache/repos","--repo_env=CC=clang",
+        "--remote_executor=grpc://storage:8980","--spawn_strategy=remote","--noremote_local_fallback",
+        "--remote_default_exec_properties=OSFamily=linux","--copt=-O2"]
+    assert baseline.fetch_options(options)==options[:2]
+    filtered=baseline.graph_options(options)
+    assert "--remote_executor=grpc://storage:8980" not in filtered
+    assert "--spawn_strategy=remote" not in filtered
+    assert "--remote_default_exec_properties=OSFamily=linux" in filtered
+    assert "--copt=-O2" in filtered

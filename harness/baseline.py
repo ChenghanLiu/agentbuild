@@ -26,6 +26,27 @@ class VerificationError(RuntimeError):
     """Retained evidence does not establish successful execution."""
 
 
+FETCH_OPTIONS = {
+    "--repository_cache", "--distdir", "--override_repository", "--repo_env",
+    "--experimental_repository_cache_hardlinks", "--experimental_repository_downloader_retries",
+    "--experimental_downloader_config", "--repository_disable_download",
+}
+
+
+def fetch_options(options: list[str]) -> list[str]:
+    """Fetch has its own option set and must never initialize a remote executor."""
+    return [option for option in options if option.split("=", 1)[0] in FETCH_OPTIONS]
+
+
+def graph_options(options: list[str]) -> list[str]:
+    """Keep configuration/toolchain options while avoiding execution connections."""
+    runtime_options = {
+        "--remote_executor", "--remote_cache", "--remote_grpc_log", "--remote_bytestream_uri_prefix",
+        "--spawn_strategy", "--strategy", "--strategy_regexp", "--remote_local_fallback", "--noremote_local_fallback",
+    }
+    return [option for option in options if option.split("=", 1)[0] not in runtime_options]
+
+
 def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -243,11 +264,33 @@ def summarize_aquery(path: Path, required_inputs: list[str]) -> dict:
         resolved[set_id] = artifact_ids
         return artifact_ids
 
+    producers = {}
+    for action in actions:
+        for artifact_id in action.get("outputIds", []):
+            producers[str(artifact_id)] = action
+    expanded: dict[str, set[str]] = {}
+
+    def expand(artifact_id: str, active: set[str]) -> set[str]:
+        # Bazel 6 uses Middleman artifacts to compress header dependencies.
+        # Their input dependencies are producer-action edges, not nested dep sets.
+        if artifact_id in expanded:
+            return expanded[artifact_id]
+        if artifact_id in active:
+            raise VerificationError("Cyclic aquery producer dependencies")
+        result = {artifact_id}
+        producer = producers.get(artifact_id, {})
+        for set_id in producer.get("inputDepSetIds", []):
+            for parent_id in inputs(str(set_id), set()):
+                result.update(expand(parent_id, active | {artifact_id}))
+        expanded[artifact_id] = result
+        return result
+
     consumers = {name: 0 for name in required_inputs}
     for action in compile_actions:
         used = set()
         for set_id in action.get("inputDepSetIds", []):
-            used.update(inputs(str(set_id), set()))
+            for artifact_id in inputs(str(set_id), set()):
+                used.update(expand(artifact_id, set()))
         input_paths = {paths[artifact_id] for artifact_id in used}
         for name in required_inputs:
             consumers[name] += name in input_paths
@@ -276,6 +319,11 @@ class Runner:
             "--enable_bzlmod=false", f"--jobs={args.jobs}",
             f"--local_cpu_resources={args.jobs}", f"--local_ram_resources={args.ram_mb}",
             "--color=no", "--curses=no", *args.bazel_arg,
+        ]
+        self.graph_common = [
+            "--enable_bzlmod=false", f"--jobs={args.jobs}",
+            f"--local_cpu_resources={args.jobs}", f"--local_ram_resources={args.ram_mb}",
+            "--color=no", "--curses=no", *graph_options(args.bazel_arg),
         ]
         self.summary: dict = {"status": "RUNNING", "runs": []}
 
@@ -359,9 +407,9 @@ class Runner:
             version=self.command("version",self.startup+["version","--gnu_format"])
             if not re.search(r"\bbazel\s+"+re.escape(expected_bazel)+r"\b",(self.results/"version"/"stdout.log").read_text()):
                 raise VerificationError("Executed Bazel version does not match pinned workload version")
-            self.command("fetch",self.startup+["fetch","--enable_bzlmod=false",*self.args.bazel_arg,self.args.target])
+            self.command("fetch",self.startup+["fetch","--enable_bzlmod=false",*fetch_options(self.args.bazel_arg),self.args.target])
             graph_path=self.results/"aquery"/"graph.json"
-            self.command("aquery",self.startup+["aquery",*self.common,"--output=jsonproto","--include_artifacts=true","--include_commandline=true",f"deps({self.args.target})"],stdout_path=graph_path)
+            self.command("aquery",self.startup+["aquery",*self.graph_common,"--output=jsonproto","--include_artifacts=true","--include_commandline=true",f"deps({self.args.target})"],stdout_path=graph_path)
             self.summary["graph"]=summarize_aquery(graph_path,[self.args.source,self.args.header])
             write_json(self.results/"aquery"/"summary.json",self.summary["graph"])
             self.test("cold")
