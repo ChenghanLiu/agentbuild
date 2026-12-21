@@ -1,0 +1,125 @@
+{
+  "scope": "Pilot: two deliberately seeded faults in real pinned gRPC, one trial per fault/arm. Not discovered upstream bugs, a production repair benchmark or statistically established gains.",
+  "model": "gpt-6.3-astra",
+  "reasoning_effort": "medium",
+  "native_cli_version": "0.172.0",
+  "fixed_budget": {
+    "max_attempts": 2,
+    "agent_timeout_seconds": 120,
+    "verification_timeout_seconds": 900
+  },
+  "order": [
+    "compile-conventional",
+    "compile-enhanced",
+    "semantic-enhanced",
+    "semantic-conventional"
+  ],
+  "cases": [
+    {
+      "case": "compile-conventional",
+      "fault": "compile",
+      "arm": "conventional",
+      "status": "VERIFIED_REPAIR",
+      "attempts": 1,
+      "synthetic_seed_sha256": "781f766a4df2f0d96649be10045a0766c91f7d7dd0e7c527f23fda7f898c6bb7",
+      "original_tests": 10,
+      "protected_files_unchanged": true,
+      "feedback_seconds": 34.87865774000238,
+      "agent_seconds": 34.03572130599059,
+      "post_repair_verification_seconds": 10.951835122992634,
+      "total_seconds": 80.03617360899807,
+      "repair_and_verification_seconds": 44.987556428983225,
+      "reported_cli_tokens": {
+        "input_tokens": 109468,
+        "cached_input_tokens": 90585,
+        "output_tokens": 540,
+        "reasoning_output_tokens": 7
+      },
+      "raw_summary_sha256": "c4fa056b8567369f0cee294617f826bd9c6c4f94906e05e07853d7b01fc337c3"
+    },
+    {
+      "case": "compile-enhanced",
+      "fault": "compile",
+      "arm": "enhanced",
+      "status": "VERIFIED_REPAIR",
+      "attempts": 1,
+      "synthetic_seed_sha256": "781f766a4df2f0d96649be10045a0766c91f7d7dd0e7c527f23fda7f898c6bb7",
+      "original_tests": 10,
+      "protected_files_unchanged": true,
+      "feedback_seconds": 20.5864570929989,
+      "agent_seconds": 23.648716089999652,
+      "post_repair_verification_seconds": 11.855448517002515,
+      "total_seconds": 56.26379907500814,
+      "repair_and_verification_seconds": 35.50416460700217,
+      "reported_cli_tokens": {
+        "input_tokens": 77777,
+        "cached_input_tokens": 64946,
+        "output_tokens": 504,
+        "reasoning_output_tokens": 0
+      },
+      "raw_summary_sha256": "4b769722a58cb5e82de4b8d55211d987c51609129f3255d94f328ac7a41db008"
+    },
+    {
+      "case": "semantic-enhanced",
+      "fault": "semantic",
+      "arm": "enhanced",
+      "status": "VERIFIED_REPAIR",
+      "attempts": 1,
+      "synthetic_seed_sha256": "1b491627e5632146ab48c56026a06df7eb43da68702921a86bc31e5a87924c0f",
+      "original_tests": 10,
+      "protected_files_unchanged": true,
+      "feedback_seconds": 25.01407237800595,
+      "agent_seconds": 29.726150039990898,
+      "post_repair_verification_seconds": 9.04983878400526,
+      "total_seconds": 63.99067283399927,
+      "repair_and_verification_seconds": 38.77598882399616,
+      "reported_cli_tokens": {
+        "input_tokens": 99615,
+        "cached_input_tokens": 90739,
+        "output_tokens": 894,
+        "reasoning_output_tokens": 0
+      },
+      "raw_summary_sha256": "92283406083360641b739fb6c14ff8b70b9c7bd9b81185495df5d1ea5220acf7"
+    },
+    {
+      "case": "semantic-conventional",
+      "fault": "semantic",
+      "arm": "conventional",
+      "status": "VERIFIED_REPAIR",
+      "attempts": 1,
+      "synthetic_seed_sha256": "1b491627e5632146ab48c56026a06df7eb43da68702921a86bc31e5a87924c0f",
+      "original_tests": 10,
+      "protected_files_unchanged": true,
+      "feedback_seconds": 23.19789490000403,
+      "agent_seconds": 46.82434033599566,
+      "post_repair_verification_seconds": 8.69819262700912,
+      "total_seconds": 78.94187884099665,
+      "repair_and_verification_seconds": 55.52253296300478,
+      "reported_cli_tokens": {
+        "input_tokens": 132339,
+        "cached_input_tokens": 124218,
+        "output_tokens": 934,
+        "reasoning_output_tokens": 0
+      },
+      "raw_summary_sha256": "76da7c3806a2b65aa4f0bb23b24df1a22e4e5c458030d27c3eb7fdc0effda389"
+    }
+  ],
+  "arm_results": {
+    "conventional": {
+      "verified": 2,
+      "attempted": 2
+    },
+    "enhanced": {
+      "verified": 2,
+      "attempted": 2
+    }
+  },
+  "diagnostic_context_scope": "Enhanced feedback used a precomputed advisory three-root graph. Acceptance always ran all original time_test cases; the graph did not omit tests or determine success.",
+  "context_costs_excluded_from_trial_timings": {
+    "snapshot_capture_seconds": 22.168671569990693,
+    "source_analysis_seconds": 1.7266334690066287
+  },
+  "interpretation": "Report graph enrichment costs separately. Different startup/cache/model-tool trajectories and this small sample prevent an end-to-end efficiency claim. Tokens are cumulative per-exec CLI-reported usage, with cached input separately stated.",
+  "post_run_harness_sha256": "48c503a38f871c2340586fcdcad3e7442f0acaef12635ef25b940131aecbe277",
+  "acceptance_module_sha256": "a029af13230f16df238a7724c77bdb0b9230ba46f6cf37a2d42b1f700dd90587"
+}

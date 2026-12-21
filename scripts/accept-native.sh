@@ -14,6 +14,7 @@ case "$evidence/" in "$worktree/"*) echo 'evidence must be outside writable work
 [[ -f "$worktree/.git" && -d "$evidence" ]] || { echo 'require linked worktree and existing evidence directory' >&2; exit 2; }
 [[ $(docker image inspect --format '{{.Id}}' "$image_id") == "$image_id" ]] || { echo 'Docker image ID mismatch' >&2; exit 2; }
 container_name="agentbuild-accept-${case_id}-$$"
+worktree_key=$(printf '%s' "$worktree" | sha256sum | cut -c1-12)
 cleanup() { docker rm --force "$container_name" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 trap 'exit 143' TERM
@@ -25,7 +26,7 @@ docker create --name "$container_name" --label agentbuild.role=native-acceptance
   --mount 'type=volume,source=agentbuild-native-work,target=/work' \
   --mount 'type=volume,source=agentbuild-bazel-cache,target=/root/.cache/bazel' \
   --workdir /agentbuild "$image_id" python3 -m harness.accept_grpc \
-  --workload "$worktree" --evidence "$evidence" --output-base "/work/native-state/$case_id" --image-id "$image_id" >/dev/null
+  --workload "$worktree" --evidence "$evidence" --output-base "/work/native-state/${case_id}-${worktree_key}" --image-id "$image_id" >/dev/null
 docker start --attach "$container_name"
 container_exit=$(docker inspect --format '{{.State.ExitCode}}' "$container_name")
 exit "$container_exit"

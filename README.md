@@ -40,3 +40,11 @@ The implemented C++20 component provides conservative dependency-impact context 
 ```
 
 Snapshot capture/analysis costs are reported separately. Unknown inputs, stale fingerprints and unavailable metadata require full validation; malformed C++ input exits nonzero. Raw snapshots, dependencies and compiled products stay outside Git.
+
+## Independent verification and native repair
+
+`harness.artifacts` compares named live outputs against a pinned clean-reference manifest and rejects missing/corrupt files. Build success, executed tests and input provenance are separate gates. The recorded oracle matched 71 local/remote outputs and rejected both negative controls. Worker-loss injection and correlated upstream recovery are recorded separately.
+
+`harness.codex_repair` is a small bounded native CLI runner, with external acceptance criteria, isolated linked worktrees, protected tests/configuration and independent rebuilds. The pilot repaired two seeded faults in each feedback arm; it does not establish a general repair-efficiency gain. See `results/native-repair-001.json` and `docs/evidence.md`.
+
+Repair experiments require the inspected WSL `Agentic-Dev` environment, native Codex authentication and the Buildbarn services. Use a new experiment directory beneath `/home/agentic/.cache/agentbuild-repair-20261221`, prepare linked worktrees with `scripts/prepare-agent-worktrees.sh`, seed paired cases with `benchmarks/prepare_repair_cases.py`, then run `benchmarks/run-native-pilot.sh`. Existing evidence is never overwritten. The scripts never copy authentication files into containers. Agent rollouts, workload checkouts and build products remain local and ignored by Git.
